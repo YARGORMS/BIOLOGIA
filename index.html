@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Ahorcado de la Fotosíntesis</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Trebuchet MS',sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg,#0f5132,#198754,#7fbf7f);
+    min-height:100vh;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:1000px;
+    max-width:95%;
+    background:rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 0 30px rgba(0,0,0,.4);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:10px;
+    color:#d4ffb2;
+}
+
+.subtitulo{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.panel{
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+    justify-content:center;
+}
+
+svg{
+    background:white;
+    border-radius:15px;
+}
+
+.info{
+    flex:1;
+    min-width:350px;
+}
+
+#palabra{
+    font-size:38px;
+    letter-spacing:10px;
+    text-align:center;
+    margin:20px 0;
+    font-weight:bold;
+}
+
+.datos{
+    display:flex;
+    justify-content:space-around;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.caja{
+    background:rgba(255,255,255,0.2);
+    padding:10px 20px;
+    border-radius:10px;
+    font-weight:bold;
+}
+
+#teclado{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:8px;
+}
+
+button{
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    font-size:18px;
+    cursor:pointer;
+    background:#d4ffb2;
+    color:#0f5132;
+    font-weight:bold;
+    transition:.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+button:disabled{
+    background:#888;
+    color:white;
+    cursor:not-allowed;
+}
+
+#mensaje{
+    margin-top:20px;
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+    color:#fff8c4;
+}
+
+.final{
+    margin-top:20px;
+    background:rgba(0,0,0,0.25);
+    padding:15px;
+    border-radius:12px;
+    text-align:center;
+}
+
+.footer{
+    margin-top:10px;
+    text-align:center;
+    color:#d4ffb2;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>?? EL AHORCADO DE LA FOTOSÍNTESIS ??</h1>
+<p class="subtitulo">
+Adivina las 10 palabras relacionadas con la fotosíntesis.
+Cada palabra correcta vale 10 puntos.
+</p>
+
+<div class="panel">
+
+<svg width="300" height="350">
+
+<line x1="40" y1="320" x2="250" y2="320" stroke="black" stroke-width="5"/>
+<line x1="80" y1="320" x2="80" y2="30" stroke="black" stroke-width="5"/>
+<line x1="80" y1="30" x2="200" y2="30" stroke="black" stroke-width="5"/>
+<line x1="200" y1="30" x2="200" y2="70" stroke="black" stroke-width="5"/>
+
+<circle id="cabeza" cx="200" cy="95" r="25"
+stroke="red" stroke-width="4" fill="none" visibility="hidden"/>
+
+<line id="cuerpo" x1="200" y1="120" x2="200" y2="200"
+stroke="red" stroke-width="4" visibility="hidden"/>
+
+<line id="brazo1" x1="200" y1="140" x2="170" y2="170"
+stroke="red" stroke-width="4" visibility="hidden"/>
+
+<line id="brazo2" x1="200" y1="140" x2="230" y2="170"
+stroke="red" stroke-width="4" visibility="hidden"/>
+
+<line id="pierna1" x1="200" y1="200" x2="170" y2="250"
+stroke="red" stroke-width="4" visibility="hidden"/>
+
+<line id="pierna2" x1="200" y1="200" x2="230" y2="250"
+stroke="red" stroke-width="4" visibility="hidden"/>
+
+</svg>
+
+<div class="info">
+
+<div class="datos">
+<div class="caja">Puntos: <span id="puntos">0</span></div>
+<div class="caja">Errores: <span id="errores">0</span></div>
+<div class="caja">Palabra: <span id="numero">1</span>/10</div>
+</div>
+
+<div id="palabra"></div>
+
+<div id="teclado"></div>
+
+<div id="mensaje"></div>
+
+<div class="final" id="final" style="display:none;"></div>
+
+</div>
+</div>
+
+<div class="footer">
+Biología • Tema: Fotosíntesis
+</div>
+
+</div>
+
+<script>
+
+const palabras=[
+"CLOROFILA",
+"LUZ",
+"OXIGENO",
+"GLUCOSA",
+"ESTOMAS",
+"CLOROPLASTO",
+"DIOXIDOCARBONO",
+"AGUA",
+"AUTOTROFO",
+"TILACOIDES"
+];
+
+let indice=0;
+let palabra=palabras[indice];
+let descubiertas=[];
+let puntos=0;
+let errores=0;
+let juegoTerminado=false;
+
+const partes=[
+"cabeza",
+"cuerpo",
+"brazo1",
+"brazo2",
+"pierna1",
+"pierna2"
+];
+
+function iniciarPalabra(){
+
+descubiertas=[];
+
+for(let letra of palabra){
+descubiertas.push("_");
+}
+
+mostrarPalabra();
+}
+
+function mostrarPalabra(){
+document.getElementById("palabra").textContent=
+descubiertas.join(" ");
+}
+
+function crearTeclado(){
+
+const teclado=document.getElementById("teclado");
+
+for(let i=65;i<=90;i++){
+
+let letra=String.fromCharCode(i);
+
+let btn=document.createElement("button");
+btn.textContent=letra;
+
+btn.onclick=()=>jugar(letra,btn);
+
+teclado.appendChild(btn);
+}
+}
+
+function jugar(letra,btn){
+
+if(juegoTerminado)return;
+
+btn.disabled=true;
+
+if(palabra.includes(letra)){
+
+for(let i=0;i<palabra.length;i++){
+if(palabra[i]===letra){
+descubiertas[i]=letra;
+}
+}
+
+mostrarPalabra();
+
+if(!descubiertas.includes("_")){
+
+puntos+=10;
+document.getElementById("puntos").textContent=puntos;
+
+document.getElementById("mensaje").innerHTML=
+"? ¡Palabra correcta!";
+
+setTimeout(()=>{
+
+indice++;
+
+if(indice>=palabras.length){
+finalizar("?? ¡Has completado todas las palabras!");
+return;
+}
+
+palabra=palabras[indice];
+document.getElementById("numero").textContent=indice+1;
+
+document.querySelectorAll("#teclado button")
+.forEach(b=>b.disabled=false);
+
+document.getElementById("mensaje").textContent="";
+
+iniciarPalabra();
+
+},1200);
+}
+}
+else{
+
+errores++;
+
+document.getElementById("errores").textContent=errores;
+
+if(errores<=6){
+document.getElementById(partes[errores-1])
+.setAttribute("visibility","visible");
+}
+
+if(errores>=6){
+finalizar("?? El ahorcado se ha completado.");
+}
+}
+}
+
+function finalizar(mensaje){
+
+juegoTerminado=true;
+
+document.querySelectorAll("#teclado button")
+.forEach(b=>b.disabled=true);
+
+document.getElementById("mensaje").innerHTML=mensaje;
+
+document.getElementById("final").style.display="block";
+
+document.getElementById("final").innerHTML=
+`
+<h2>?? RESULTADOS FINALES</h2>
+<br>
+<p><strong>Puntaje obtenido:</strong> ${puntos} puntos</p>
+<p><strong>Letras incorrectas:</strong> ${errores}</p>
+<p><strong>Palabras completadas:</strong> ${puntos/10} de 10</p>
+<br>
+<p>?? El juego ha terminado y no puede volver a iniciarse.</p>
+`;
+}
+
+crearTeclado();
+iniciarPalabra();
+
+</script>
+
+</body>
+</html>
